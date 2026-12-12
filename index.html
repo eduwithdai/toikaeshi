@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>といかえし</title>
+<style>
+  :root{
+    --bg:#faf9f6; --paper:#ffffff; --ink:#222; --sub:#6b6b6b; --line:#d9d6cf; --soft:#f1efea;
+    --accent:#2f4b5c;
+    --gA:#d9822b; --gB:#4a7fb5; --gC:#8a6bb8; --gD:#5f8f63; --gE:#c9a227; --gF:#c95f86;
+    --dX:#c0573e; --dY:#3f6e9e; --dZ:#c9a227;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;line-height:1.75;-webkit-text-size-adjust:100%}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 18px 24px;min-height:100vh;display:flex;flex-direction:column}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 10px;border-bottom:1px solid var(--ink)}
+  .brand{font-size:15px;letter-spacing:.35em;font-weight:500;cursor:pointer;background:none;border:0;color:var(--ink);padding:4px 0}
+  .daytag{font-size:12px;color:var(--sub);letter-spacing:.1em}
+  .steps{display:flex;gap:4px;margin:12px 0 4px}
+  .steps span{flex:1;height:3px;background:var(--line);border-radius:2px}
+  .steps span.on{background:var(--ink)}
+  .steplabel{font-size:12px;color:var(--sub);margin-bottom:6px}
+  main{flex:1}
+  h1{font-size:30px;font-weight:400;letter-spacing:.45em;margin:28px 0 6px}
+  h2{font-size:22px;font-weight:500;letter-spacing:.08em;margin:10px 0 8px}
+  h2 small{font-size:12px;color:var(--sub);font-weight:400;letter-spacing:.1em;margin-left:8px}
+  p{margin:8px 0}
+  .lead{color:var(--sub);font-size:14px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 16px;margin:12px 0}
+  .card.strong{border:1.5px solid var(--ink)}
+  .sec{border-top:1px solid var(--line);padding:14px 0 6px}
+  .sec:first-child{border-top:0}
+  .sec .k{font-size:18px;letter-spacing:.1em}
+  .sec .k small{font-size:11px;color:var(--sub);letter-spacing:.12em;margin-left:6px}
+  .sec .q{font-weight:600;margin:4px 0 2px}
+  .sec .h{font-size:13px;color:var(--sub)}
+  details{margin:8px 0;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+  details summary{cursor:pointer;padding:10px 12px;font-size:14px;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:"＋ ";color:var(--sub)}
+  details[open] summary::before{content:"－ "}
+  details div{padding:0 12px 12px;font-size:15px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 18px;border-radius:999px;
+    border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font-size:16px;cursor:pointer;font-family:inherit;text-decoration:none}
+  .btn.primary{background:var(--ink);color:#fff}
+  .btn.block{width:100%}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.small{min-height:38px;font-size:14px;padding:6px 14px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row > *{flex:1}
+  .choice{display:block;width:100%;text-align:left;padding:14px 16px;margin:8px 0;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);font-size:16px;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .choice.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .choice:disabled{opacity:.35;cursor:default}
+  .choice b{display:block;font-size:17px}
+  .choice span{font-size:13px;color:var(--sub)}
+  .words{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .word{padding:10px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--paper);font-size:16px;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .word.on{border-color:var(--ink);background:var(--ink);color:#fff}
+  .word:disabled:not(.on){opacity:.4}
+  .word:disabled{cursor:default}
+  .word .rank{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--ink);font-size:12px;font-weight:700;margin-right:6px}
+  pre.prompt{white-space:pre-wrap;word-break:break-word;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:14px;line-height:1.7;font-family:inherit;max-height:46vh;overflow:auto;margin:10px 0}
+  .ais{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+  .big{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 0 6px}
+  .big svg{width:min(56vw,240px);height:auto}
+  .big .label{font-size:15px;color:var(--sub);margin-top:6px}
+  .qcard{font-size:24px;line-height:1.6;text-align:center;padding:36px 18px;min-height:220px;display:flex;align-items:center;justify-content:center}
+  .qcount{text-align:center;color:var(--sub);font-size:13px}
+  textarea,input[type=text]{width:100%;font-size:16px;font-family:inherit;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+  textarea{min-height:90px;resize:vertical}
+  label.f{display:block;font-size:14px;margin:12px 0 4px}
+  .note{font-size:12px;color:var(--sub)}
+  .switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);margin:10px 0;cursor:pointer}
+  .switch .t{font-size:15px}
+  .switch .t small{display:block;font-size:12px;color:var(--sub)}
+  .tg{width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .2s}
+  .tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+  .switch.on .tg{background:var(--ink)}
+  .switch.on .tg::after{left:21px}
+  nav.bottom{display:flex;gap:10px;padding:16px 0 8px}
+  nav.bottom .btn{flex:1}
+  .ver{font-size:11px;color:var(--sub);text-align:center;margin-top:24px}
+  footer.copy{border-top:1px solid var(--line);margin-top:20px;padding-top:10px;text-align:center;font-size:11px;color:#9a978f}
+  .holdup{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;animation:huin .24s cubic-bezier(.2,.8,.2,1), pulse 1.6s ease-in-out .24s infinite}
+  .hu-shape svg{width:min(78vw,70vh);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.18))}
+  .hu-text{font-size:clamp(28px,9vw,56px);font-weight:700;letter-spacing:.08em;margin-top:8px}
+  .hu-close{position:absolute;bottom:24px;font-size:13px;opacity:.85}
+  @keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+  @media (prefers-reduced-motion: reduce){.holdup{animation:none}}
+  .flipwrap{perspective:1200px;display:flex;justify-content:center;padding:40px 0}
+  .flipcard{position:relative;width:min(80vw,320px);aspect-ratio:210/297;border:0;background:none;cursor:pointer;transform-style:preserve-3d;transition:transform 1.2s cubic-bezier(.6,.05,.3,1);font-family:inherit;padding:0}
+  .flipcard.turn{transform:rotateY(180deg)}
+  .ff{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+  .ff span{font-size:34px;letter-spacing:.45em;color:var(--ink)}
+  .ff small{font-size:13px;color:var(--sub);letter-spacing:.1em}
+  .ff .mirror{display:inline-block;transform:scaleX(-1)}
+  .ff.back{transform:rotateY(180deg)}
+  .shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .secret{animation:reveal 1.2s ease-out}
+  @keyframes reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){.flipcard{transition:none}.secret,.shake{animation:none}}
+  .scratchbox{position:relative;width:min(60vw,240px);aspect-ratio:1;margin:8px auto 4px}
+  .scratchbox svg{position:absolute;inset:0;width:100%;height:100%}
+  .scratchbox canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:14px;touch-action:none;cursor:grab}
+  .gate{text-align:center;margin:20px 0 4px}
+  .gatebtn{background:none;border:0;color:var(--sub);font-size:13px;font-family:inherit;text-decoration:underline;cursor:pointer;padding:8px;line-height:1.6}
+  .gatebtn.g1{font-size:14px;color:var(--ink)}
+  .gatebtn.g2{font-size:15px;color:var(--ink);animation:shake .4s}
+  .gatebtn.g3{font-size:16px;color:var(--ink);font-weight:600;animation:shake .4s}
+  .gatebtn.g4{font-size:16px;color:#fff;background:var(--ink);border-radius:999px;text-decoration:none;padding:10px 18px}
+  textarea.tf{min-height:84px;margin-top:6px}
+  .flipt{cursor:pointer;display:inline-block;user-select:none}
+  .flipt.spin{animation:tspin .5s ease-in-out}
+  @keyframes tspin{50%{transform:rotateX(90deg)}}
+  .popin svg{animation:popin .5s ease-out}
+  @keyframes popin{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+  /* ===== クリックの動き（押すと沈み、離すと少し弾んで戻る） ===== */
+  .btn,.choice,.word,.gatebtn,.flipcard{transition:transform .24s cubic-bezier(.34,1.56,.64,1),background-color .15s,color .15s,box-shadow .15s,border-color .15s}
+  .btn:active:not(:disabled),.choice:active:not(:disabled),.word:active:not(:disabled){transform:scale(.95);transition-duration:.08s}
+  .just{animation:sel .34s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes sel{0%{transform:scale(.93)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+  .word.just .rank{animation:rankpop .36s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes rankpop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+  .btn.done{background:var(--accent);border-color:var(--accent);color:#fff}
+  main.nav-next{animation:inR .28s cubic-bezier(.2,.8,.2,1)}
+  main.nav-back{animation:inL .28s cubic-bezier(.2,.8,.2,1)}
+  @keyframes inR{from{opacity:0;transform:translateX(22px)}}
+  @keyframes inL{from{opacity:0;transform:translateX(-22px)}}
+  @keyframes huin{from{opacity:0;transform:scale(.94)}}
+  @media (prefers-reduced-motion: reduce){
+    .btn,.choice,.word,.gatebtn,.flipcard{transition:none}
+    .btn:active,.choice:active,.word:active{transform:none}
+    .just,.word.just .rank,main.nav-next,main.nav-back,.popin svg,.flipt.spin,.gatebtn{animation:none}
+  }
+  .exhibit{background:#111;color:#eee;border-color:#111}
+  .exhibit .lead{color:#aaa}
+  .exhibit .btn.primary{background:#eee;color:#111;border-color:#eee}
+  .exhibit-ov{position:fixed;inset:0;z-index:60;background:#0b0b0c;color:#ddd;display:flex;flex-direction:column;animation:huin .3s ease-out}
+  .ex-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-size:13px;letter-spacing:.1em}
+  .ex-x{background:none;border:1px solid #555;color:#ddd;border-radius:999px;padding:6px 14px;font-family:inherit;font-size:13px;cursor:pointer}
+  .ex-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:8px;touch-action:pan-y;cursor:pointer;min-height:0}
+  .ex-stage img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+  .ex-stage img.exin{animation:exin .45s ease-out}
+  @keyframes exin{from{opacity:0;filter:blur(6px)}}
+  .ex-nav{display:flex;gap:10px;padding:8px 16px}
+  .ex-nav .btn{flex:1;background:#1c1c1e;color:#eee;border-color:#444}
+  .ex-nav .btn.primary{background:#eee;color:#111;border-color:#eee}
+  .ex-hint{text-align:center;font-size:11px;color:#777;margin:0 0 12px}
+  @media (orientation:landscape) and (max-height:500px){.ex-nav,.ex-hint{display:none}.ex-top{position:absolute;top:0;left:0;right:0;z-index:2;background:linear-gradient(#0b0b0cdd,transparent)}}
+  @media (prefers-reduced-motion: reduce){.exhibit-ov,.ex-stage img.exin{animation:none}}
+  @media print{footer.copy{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <button class="brand" id="homeBtn" aria-label="はじめの画面へ">といかえし</button>
+    <span class="daytag" id="dayTag"></span>
+  </header>
+  <div id="stepbar"></div>
+  <main id="app"></main>
+  <nav class="bottom" id="nav"></nav>
+  <footer class="copy" id="copy"></footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const VERSION = "6.02";
+
+/* ===== データ ===== */
+const WORDS = ["わくわく","焦り","安心","不安","驚き","面倒くささ","納得","こわさ","好奇心","後ろめたさ","悔しさ","共感","誇らしさ","うらやましさ","高揚","置いていかれる感じ","うれしさ","申し訳なさ","疑い","あきらめ","救われた感じ","照れ","守りたさ","希望"];
+const WORD_GROUP = {
+  "焦り":"A","置いていかれる感じ":"A","うらやましさ":"A","悔しさ":"A",
+  "不安":"B","こわさ":"B","疑い":"B",
+  "後ろめたさ":"C","申し訳なさ":"C","照れ":"C","面倒くささ":"C",
+  "あきらめ":"D","守りたさ":"D",
+  "安心":"E","救われた感じ":"E","納得":"E","共感":"E","うれしさ":"E",
+  "高揚":"F","わくわく":"F","驚き":"F","好奇心":"F","誇らしさ":"F","希望":"F"
+};
+const GROUP_STYLE = {
+  A:{color:"var(--gA)",shape:"circle"},
+  B:{color:"var(--gB)",shape:"triangle"},
+  C:{color:"var(--gC)",shape:"square"},
+  D:{color:"var(--gD)",shape:"diamond"},
+  E:{color:"var(--gE)",shape:"hexagon"},
+  F:{color:"var(--gF)",shape:"star"}
+};
+const SWAYS = [
+  {key:"深まった",     desc:"もともとの考えが、より確かになった",       kana:"き", color:"var(--dX)", shape:"circle"},
+  {key:"変わった",     desc:"考えが動いた",                             kana:"お", color:"var(--dY)", shape:"square"},
+  {key:"迷いが増えた", desc:"まだ言葉にならない、も含めて",             kana:"く", color:"var(--dZ)", shape:"hexagon"}
+];
+const PASSWORDS = ["きおく","キオク","記憶"];
+
+function buildPrompt(){
+  const s = state, deep = s.depth === "deep";
+  const L = [];
+  const head = (t)=>{ L.push(""); L.push("【"+t+"】"); };
+  L.push("あなたは、私のふりかえりの聞き手です。答えを言うのではなく、問いを返す役をお願いします。");
+
+  if (s.typed){
+    head("私が書いたふりかえり");
+    if (s.day===1){
+      L.push("研修の最後に、次の順で時間をさかのぼって書きました（シートの代わりに打ち込んだものです）。");
+      L.push(typedBlock(1));
+    } else {
+      if (s.attended1 && hasTyped(1)){ L.push("1日目に書いたもの："); L.push(typedBlock(1)); L.push(""); L.push("2日目に書いたもの："); }
+      else if (s.attended1){ L.push("1日目は紙のシートに書きました。表（1日目）の写真を添付している場合は、それもあわせて読んでください。"); L.push(""); L.push("2日目に書いたもの："); }
+      else { L.push("研修の最後に書いたもの："); }
+      L.push(typedBlock(2));
+    }
+  } else {
+    head("添付したもの");
+    if (s.day===1){
+      L.push("研修の最後に私が手書きした振り返りシート（表・1日目）の写真です。①事実→②判断→③感情→④再選択の順に、時間をさかのぼって書いています。");
+    } else if (s.attended1){
+      L.push("2日間の研修で私が手書きした振り返りシートの写真2枚です。");
+      L.push("・表（1日目）：①事実→②判断→③感情→④再選択");
+      L.push("・裏（2日目）：①昨日の私→②揺れ（A 揺れたこと／B 揺れなかったこと）→③その下にあった気持ち→④明日の再選択");
+    } else {
+      L.push("研修の最後に私が手書きした振り返りシート（裏・2日目）の写真です。①今日いちばん引っかかったこと→②揺れ（A 揺れたこと／B 揺れなかったこと）→③その下にあった気持ち→④明日の再選択の順に書いています。");
+    }
+  }
+
+  head("目的");
+  L.push("私が自分の言葉で、自分の判断や気持ちに気づくことです。AIのもっともらしい言葉は、最初に感じたことを上書きしてしまうことがあります。だから、解釈やまとめは私に任せて、あなたは問いだけを返してください。");
+  if (s.day===2 && s.attended1) L.push("表と裏の違いに気づくのも、私の役目です。");
+
+  if (s.typed){
+    head("読み方");
+    L.push("・番号（①②…）ごとに、私が書いた言葉をそのまま読む。（未記入）の欄は、無理に聞かなくてよい。");
+    L.push("・児童生徒の名前が入っていても、書き写したり使ったりしない。");
+  } else {
+    head("読み方");
+    L.push(s.day===1 ? "・見出しの番号（①〜④）と、その下の枠の手書きを対応させて読む。"
+                     : "・見出しの番号と、その下の枠の手書きを対応させて読む。⑤合言葉の欄には触れない。");
+    L.push("・読みにくい字は前後の欄から推測する。自信がない字があれば、最初に「〇〇と読みましたが、合っていますか？」とまとめて1回だけ確かめる（この確認は質問の数に入れない）。");
+    L.push("・児童生徒の名前が写っていても、書き写したり使ったりしない。");
+  }
+
+  head("進め方");
+  if (s.day===1){
+    if (deep){
+      L.push("・質問は5〜7つ。1回に1つずつ聞き、私が答えてから次へ進む。");
+      L.push("・①事実→②判断→③感情の順に、シートに書いてあることの一段奥を聞く。私の答えに気になった言葉があれば、そこをもう一段掘り下げてよい。");
+    } else {
+      L.push("・質問は全部で3つ。1回に1つずつ聞き、私が答えてから次へ進む。");
+      L.push("・1つ目は①事実、2つ目は②判断、3つ目は③感情について、シートに書いてあることの一段奥を聞く。");
+    }
+  } else {
+    L.push(`・質問は全部で${deep?"5つ":"3つ"}。1回に1つずつ聞き、私が答えてから次へ進む。`);
+    L.push(s.attended1
+      ? "・裏の②揺れ（揺れたこと／揺れなかったこと）と③その下にあった気持ちを中心に、表の1日目の内容と結びつけて聞く。"
+      : "・②揺れ（揺れたこと／揺れなかったこと）と③その下にあった気持ちを中心に、研修のあいだに私の中で何が動き、何が動かなかったかを聞く。");
+  }
+  L.push("・問いは1文で、「はい／いいえ」で終わらない形にする。");
+  L.push("・返事は、感想や評価ではなく、私の言葉をそのまま一言受けとめてから問いを1つ。2〜3行におさめ、見出しや箇条書きは使わない。");
+  if (s.day===1){
+    L.push(deep
+      ? "・最後の質問に私が答えたら、「④再選択の一文を、今の言葉で書き直すとしたら？」と聞く。私が書いたら「明日の発表で、自分の判断を1つ話すとしたら何ですか？」と聞き、私が答えたら「ありがとうございました」とだけ返して終える。清書・添削・まとめはしない。"
+      : "・3つ目に私が答えたら、「④再選択の一文を、今の言葉で書き直すとしたら？」とだけ聞く。私が書いたら「ありがとうございました」とだけ返して終える。清書・添削・まとめはしない。");
+  } else {
+    L.push("・最後の質問に私が答えたら、「明日から、変えてみること。変えずに大事にすること。どちらか一つ教えてください。」とだけ聞く。私が答えたら「ありがとうございました」とだけ返して終える。清書・添削・まとめはしない。");
+  }
+  L.push("");
+  L.push(s.typed ? "では、1つ目の質問からどうぞ。" : "では、読み取りの確認（必要なら）と、1つ目の質問からどうぞ。");
+  let out = L.join("\n");
+  if (s.typed){
+    [["シートに書いてあること","私が書いたこと"],["表と裏の違い","1日目と2日目の違い"],["裏の②揺れ","2日目の②揺れ"],["表の1日目の内容","1日目の内容"]]
+      .forEach(([x,y])=>{ out = out.split(x).join(y); });
+  }
+  return out;
+}
+
+const NOAI_Q = {
+  1:[
+    "その場面で、いちばん覚えている一瞬はどこですか。",
+    "もし逆を選んでいたら、何がいちばん嫌でしたか。",
+    "そのとき、体はどうでしたか。",
+    "再選択の一文を、今の言葉で言い直すとしたら？"
+  ],
+  2:[
+    "2日間で、いちばん考えが動いた瞬間はどこですか。",
+    "動かなかったものは、何を守っていたと思いますか。",
+    "そのとき、体はどうでしたか。",
+    "明日から、変えてみること。変えずに大事にすること。どちらか一つ教えてください。"
+  ]
+};
+
+/* ===== 状態（この端末の中だけに保存） ===== */
+const DEFAULT = {day:null, step:0, attended1:true, depth:"quick", noAI:false, qi:0, words:[], sway:null, revealed:false, locked:false, unlocked:false, flipped:false, typed:false, gate:0, texts:{}};
+let state = load();
+function load(){
+  try{ const v = JSON.parse(localStorage.getItem("toikaeshi")||"null"); return Object.assign({},DEFAULT,v||{}); }
+  catch(e){ return Object.assign({},DEFAULT); }
+}
+function save(){ try{ localStorage.setItem("toikaeshi",JSON.stringify(state)); }catch(e){} }
+function set(p){ Object.assign(state,p); save(); render(); }
+
+/* ===== 図形 ===== */
+function shapeSVG(shape,color,letter){
+  let el = "";
+  if (shape==="circle")   el = `<circle cx="100" cy="100" r="88" fill="${color}"/>`;
+  if (shape==="triangle") el = `<polygon points="100,10 192,178 8,178" fill="${color}"/>`;
+  if (shape==="square")   el = `<rect x="16" y="16" width="168" height="168" rx="14" fill="${color}"/>`;
+  if (shape==="diamond")  el = `<polygon points="100,6 194,100 100,194 6,100" fill="${color}"/>`;
+  if (shape==="hexagon")  el = `<polygon points="100,8 180,54 180,146 100,192 20,146 20,54" fill="${color}"/>`;
+  if (shape==="star")     el = `<polygon points="100,6 125,72 196,74 140,117 160,186 100,146 40,186 60,117 4,74 75,72" fill="${color}"/>`;
+  const ty = shape==="triangle" ? 150 : shape==="star" ? 136 : 128;
+  const fs = shape==="triangle" ? 72 : shape==="star" ? 58 : 84;
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${letter}">${el}
+    <text x="100" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff" font-family="sans-serif">${letter}</text></svg>`;
+}
+
+/* ===== 画面の定義 ===== */
+const STEPS = {
+  1:["はじめに","書く","撮る","グループ","といかえす","聞き合う","帰り道・夜に"],
+  2:["はじめに","書く","撮る","グループ","といかえす","聞き合う","合言葉"]
+};
+
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+function viewHome(){
+  return `
+  <h1 id="homeTitle" class="flipt" title="">といかえし</h1>
+  <p class="note" id="titleNote" style="min-height:1.6em;margin-top:-4px"></p>
+  <p class="lead">手書きのふりかえりを、自分のAIに「問い返して」もらうためのアプリです。</p>
+  <div class="card">
+    <button class="choice" data-day="1"><b>1日目　さかのぼる</b><span>シートの表を使います</span></button>
+    <button class="choice" data-day="2"><b>2日目　るぼのかさ</b><span>シートの裏を使います</span></button>
+  </div>
+  <p class="note">書いた内容や写真は、このアプリには保存されません。選んだ項目だけが、この端末の中に残ります。</p>
+  <p class="ver">v${VERSION}</p>`;
+}
+
+function viewIntro(){
+  if (state.day===1) return `
+    <h2>はじめに</h2>
+    <div class="card strong">
+      <p>今日いちばん心が動いた場面を、ひとつだけ思い出してください。</p>
+      <p>あの人は、どこで迷い、何を基準に決めていたのか。そして、自分はなぜそこに心が動いたのか。</p>
+    </div>
+    <p>うまく答えられなくて構いません。「AIを使ってこなかった」も、あなたが選んできた一つの判断です。</p>
+    <p class="lead">シートは<b>上から下へ</b>書きます。時間は、結果から気持ちへと<b>さかのぼり</b>ます。</p>`;
+  return `
+    <h2>はじめに</h2>
+    <div class="card strong">
+      <p>2日間、たくさんの判断を言葉にしてきました。</p>
+      <p>最後は、その判断の下にある気持ちまで、もう一度さかのぼります。</p>
+    </div>
+    <p>シートを裏返してください。</p>
+    <p class="q">1日目にも参加しましたか？</p>
+    <button class="choice ${state.attended1?"on":""}" data-att="1"><b>はい</b><span>表（1日目）に書いたシートがある</span></button>
+    <button class="choice ${!state.attended1?"on":""}" data-att="0"><b>いいえ</b><span>今日から参加。裏だけを使う</span></button>`;
+}
+
+
+/* ===== アプリで書く（どうしても紙じゃない人向け） ===== */
+const FIELDS = {
+  1:[{k:"d1_fact",no:"①",t:"事実",q:"今日いちばん引っかかった実践・言葉をひとつ。"},
+     {k:"d1_judge",no:"②",t:"判断",q:"あなたのこれまでの選択の、どこに触れましたか。"},
+     {k:"d1_feel",no:"③",t:"感情",q:"その反応の下に、どんな気持ちがありましたか。",words:true},
+     {k:"d1_re",no:"④",t:"再選択",q:"＿＿＿な自分だと分かったから、次は＿＿＿。"}],
+  2:[{k:"d2_y",no:"①",t:"昨日の私",q:"表の「再選択」を書き写す（今日から参加の方は、今日いちばん引っかかったこと）。"},
+     {k:"d2_sa",no:"②-A",t:"揺れたこと",q:"2日間で、考えが動いたところ。"},
+     {k:"d2_sb",no:"②-B",t:"揺れなかったこと",q:"2日間で、動かなかったところ。"},
+     {k:"d2_feel",no:"③",t:"その下にあった気持ち",q:"揺れた／揺れなかった、その下にどんな気持ちがありましたか。",words:true},
+     {k:"d2_re",no:"④",t:"明日の再選択",q:"＿＿＿な2日間だったから、明日は＿＿＿。"}]
+};
+const GATE = [
+  "紙じゃなくて、ここで書きたい人へ",
+  "本当に？ 手で書くと、最初の気持ちが残りやすいんです。",
+  "それでも？ 字の乱れや書き直しも、大事な手がかりになるんだけどなあ。",
+  "……進んじゃいますよ？ 戻るなら今です。",
+  "わかりました。ここで書きましょう。"
+];
+function tx(k){ return (state.texts && state.texts[k]) || ""; }
+function viewWrite(){
+  if (!state.typed){
+    const g = state.gate||0;
+    return viewWritePaper() + `
+      <div class="gate"><button class="gatebtn g${g}" id="typeGate">${GATE[g]}</button></div>`;
+  }
+  const F = FIELDS[state.day];
+  return `<h2>書く<small>アプリで</small></h2>
+    <p class="lead">シートの代わりに、ここに打ち込みます。書いた内容はこの端末の中だけに残ります。</p>
+    <div class="card">
+      ${F.map(f=>`<div class="sec"><div class="k">${f.no} ${f.t}</div>
+        <div class="q">${f.q}</div>
+        ${f.words?`<p class="h">借りていい言葉：${WORDS.join("・")}</p>`:""}
+        <textarea class="tf" data-k="${f.k}" rows="3">${esc(tx(f.k))}</textarea></div>`).join("")}
+    </div>
+    ${helpers()}
+    <p class="note" style="text-align:center"><button class="gatebtn" id="backPaper">やっぱり紙に書く</button></p>`;
+}
+function typedBlock(day){
+  return FIELDS[day].map(f=>`${f.no} ${f.t}：${tx(f.k).trim()||"（未記入）"}`).join("\n");
+}
+function hasTyped(day){ return FIELDS[day].some(f=>tx(f.k).trim()); }
+
+function viewWritePaper(){
+  if (state.day===1) return `
+    <h2>書く</h2>
+    <div class="card">
+      <div class="sec"><div class="k">事実<small>What</small></div>
+        <div class="q">今日いちばん引っかかった実践・言葉をひとつ。</div>
+        <div class="h">「よかった」ではなく、心が動いた方を。ざわついた、でも構いません。</div></div>
+      <div class="sec"><div class="k">判断<small>Why</small></div>
+        <div class="q">あなたのこれまでの選択の、どこに触れましたか。</div>
+        <div class="h">自分が避けてきたこと／こだわってきたこと／諦めていたこと。</div></div>
+      <div class="sec"><div class="k">感情<small>Feel</small></div>
+        <div class="q">その反応の下に、どんな気持ちがありましたか。</div>
+        <div class="h">言葉が出ないときは、シートの「借りていい言葉」を借りるか、○で囲んでください。</div></div>
+      <div class="sec"><div class="k">再選択<small>Re-Choice</small></div>
+        <div class="q">＿＿＿な自分だと分かったから、次は＿＿＿。</div>
+        <div class="h">「使う」でも「やはり使わない」でも構いません。理由を持って選び直せていれば、それが今日の成果です。</div></div>
+    </div>
+    ${helpers()}`;
+  return `
+    <h2>書く</h2>
+    <div class="card">
+      <div class="sec"><div class="k">昨日の私</div>
+        <div class="q">${state.attended1?"表の「再選択」を、裏に書き写す。":"今日いちばん引っかかったことを、ひとつ。"}</div></div>
+      <div class="sec"><div class="k">揺れたこと／揺れなかったこと</div>
+        <div class="q">2日間で、考えが動いたところと、動かなかったところ。</div></div>
+      <div class="sec"><div class="k">その下にあった気持ち</div>
+        <div class="h">表の「借りていい言葉」を見ながらで構いません。</div></div>
+      <div class="sec"><div class="k">明日の再選択</div>
+        <div class="q">＿＿＿な2日間だったから、明日は＿＿＿。</div></div>
+    </div>
+    ${helpers()}`;
+}
+function helpers(){
+  return `
+    <p class="lead">気持ちが出てこないとき</p>
+    <details><summary>その1</summary><div>そのとき、体はどうでしたか。</div></details>
+    <details><summary>その2</summary><div>逆の選択をしていたら、何がいちばん嫌でしたか。</div></details>
+    <details><summary>その3</summary><div>その気持ちを、誰に見られたくなかったですか。</div></details>`;
+}
+
+function viewShoot(){
+  const two = state.day===2 && state.attended1;
+  if (state.typed) return `
+    <h2>撮る</h2>
+    <div class="card strong"><p>アプリで書いた人は、撮らなくて大丈夫です。そのまま「次へ」。</p></div>
+    ${state.day===2 && state.attended1 && !hasTyped(1) ? `<p class="note">1日目を紙に書いた人は、表の写真を撮っておくと、AIに一緒に見せられます。</p>`:""}`;
+  return `
+    <h2>撮る</h2>
+    <div class="card strong">
+      <p>${two?"シートの<b>表と裏、2枚</b>":"シートを"}スマホのカメラで撮ってください。</p>
+    </div>
+    <p>撮る前に、ひとつだけ確認してください。</p>
+    <div class="card"><p><b>児童生徒の名前が写っていませんか。</b></p>
+      <p class="h">写っていたら、指や紙でかくして撮ってください。</p></div>
+    <p class="note">写真はあなたのスマホとAIのあいだだけで使います。このアプリには取り込みません。</p>`;
+}
+
+function viewAsk(){
+  const sw = `
+    <div class="switch ${state.noAI?"on":""}" id="noaiSw" role="switch" aria-checked="${state.noAI}" tabindex="0">
+      <span class="t">AIを使わずにやる<small>隣の人に問いを読み上げてもらいます</small></span><span class="tg"></span>
+    </div>`;
+  if (state.noAI){
+    const qs = NOAI_Q[state.day]; const i = Math.min(state.qi,qs.length-1);
+    return `<h2>といかえす<small>AIなし</small></h2>${sw}
+      <p class="lead">スマホを隣の人に渡して、問いを読み上げてもらってください。答えは口で。</p>
+      <div class="card strong qcard">${esc(qs[i])}</div>
+      <p class="qcount">${i+1} / ${qs.length}</p>
+      <div class="row">
+        <button class="btn" id="qPrev" ${i===0?"disabled":""}>前の問い</button>
+        <button class="btn primary" id="qNext" ${i===qs.length-1?"disabled":""}>次の問い</button>
+      </div>`;
+  }
+  const two = state.day===2 && state.attended1;
+  return `<h2>といかえす</h2>${sw}
+    <p class="q">どのくらい問い返してもらいますか？</p>
+    <div class="row">
+      <button class="choice ${state.depth==="quick"?"on":""}" data-depth="quick"><b>さっと</b><span>3往復・この場で</span></button>
+      <button class="choice ${state.depth==="deep"?"on":""}" data-depth="deep"><b>じっくり</b><span>5〜7往復・帰り道や夜に</span></button>
+    </div>
+    <pre class="prompt" id="promptText">${esc(buildPrompt())}</pre>
+    <button class="btn primary block" id="copyBtn">プロンプトをコピー</button>
+    <div class="card">
+      <p><b>使い方</b></p>
+      ${state.typed ? `<p>1．自分のAIを開く<br>2．コピーしたプロンプトを貼りつけて送る（書いた内容が入っています）${state.day===2&&state.attended1&&!hasTyped(1)?"<br>1日目の表の写真があれば、一緒に添付する":""}</p>` : `<p>1．自分のAIを開く<br>2．撮った写真${two?"（2枚）":""}を添付する<br>3．コピーしたプロンプトを貼りつけて送る</p>`}
+      <div class="ais">
+        <a class="btn small" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+        <a class="btn small" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
+        <a class="btn small" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copilot</a>
+        <a class="btn small" href="https://claude.ai/" target="_blank" rel="noopener">Claude</a>
+      </div>
+      <p class="note">ほかのAIでも使えます。AIが答えや解釈を言い始めたら「問いだけにしてください」と返してください。</p>
+    </div>`;
+}
+
+function groupBadge(){
+  if (state.day===1){ const g=myGroup(); if(!g || !state.revealed) return null; const st=GROUP_STYLE[g]; return {color:st.color,shape:st.shape,label:g,call:g+" の人、集まれ",name:"記号 "+g}; }
+  const w=SWAYS.find(x=>x.key===state.sway); if(!w || !state.revealed) return null;
+  return {color:w.color,shape:w.shape,label:w.kana,call:"「"+w.kana+"」を持っています",name:"文字「"+w.kana+"」"};
+}
+
+function viewGroup(){
+  const bd = groupBadge();
+  if (state.day===1){
+    let res = "";
+    const g = myGroup();
+    if (bd){
+      res = `<div class="card strong">
+        <div class="big">${shapeSVG(bd.shape,bd.color,bd.label)}<div class="label">あなたは <b>${bd.label}</b> です</div></div>
+        <button class="btn primary block" id="holdUp">画面をかかげる</button>
+        <p style="text-align:center;margin-top:12px">スマホをかかげて、同じ記号の人を探しましょう。3〜4人で集まります。</p>
+        <p class="note" style="text-align:center">集まったら「次へ」。AIに問い返してもらいます。</p></div>`;
+    } else if (g && state.locked){
+      const st = GROUP_STYLE[g];
+      res = `<div class="card strong">
+        <p style="text-align:center;margin-top:0">指でこすると、あなたの記号が出てきます。</p>
+        <div class="scratchbox">${shapeSVG(st.shape,st.color,g)}<canvas id="scratch" aria-label="こすって記号を出す"></canvas></div></div>`;
+    } else if (g){
+      res = `<button class="btn primary block" id="fixWords">これで決める</button>
+        <p class="note" style="text-align:center">決めると、選び直しはできません。</p>`;
+    }
+    const lock = state.locked || state.revealed;
+    return `<h2>グループ</h2>
+      <p>シートに書いた気持ちに近い言葉を、<b>直感で、近い順に</b>タップしてください。</p>
+      <p class="note">いくつ選んでも構いません。もう一度タップすると外れて、あとの番号がくり上がります。先に選んだ言葉ほど、記号の決め手になります。</p>
+      <div class="words">${WORDS.map(w=>`<button class="word ${state.words.includes(w)?"on":""}" data-word="${w}" ${lock?"disabled":""}>${state.words.includes(w)?`<span class="rank">${state.words.indexOf(w)+1}</span>`:""}${w}</button>`).join("")}</div>
+      ${res}`;
+  }
+  let res = "";
+  const w = SWAYS.find(x=>x.key===state.sway);
+  if (w && !state.revealed){
+    res = `<div class="card strong">
+      <p style="text-align:center;margin-top:0">指でこすると、あなたの文字が出てきます。</p>
+      <div class="scratchbox">${shapeSVG(w.shape,w.color,w.kana)}<canvas id="scratch" aria-label="こすって文字を出す"></canvas></div>
+      <p class="note" style="text-align:center">こすり始めると、選び直しはできません。</p></div>`;
+  } else if (bd){
+    res = `<div class="card strong">
+      <div class="big">${shapeSVG(bd.shape,bd.color,bd.label)}<div class="label">あなたの文字は <b>「${bd.label}」</b></div></div>
+      <button class="btn primary block" id="holdUp">画面をかかげる</button>
+      <div class="card" style="background:var(--soft);margin-top:14px">
+        <p class="lead" style="margin:0">謎</p>
+        <p style="margin:4px 0">ひらがなを1文字ずつ持った3人で、<b>ある言葉</b>をつくってください。<br>同じ文字の人とは、言葉になりません。</p>
+        <p class="note" style="margin:0">人数が合わないときは、同じ文字が2人いても構いません。昨日と同じ人は、できるだけ避けてください。</p>
+      </div>
+      <p class="note" style="text-align:center">言葉がそろったら「次へ」。その言葉は、最後に使います。</p></div>`;
+  }
+  return `<h2>グループ</h2>
+    <p>2日間で、あなたの考えはどう揺れましたか。</p>
+    ${SWAYS.map(x=>`<button class="choice ${state.sway===x.key?"on":""}" data-sway="${x.key}" ${(state.revealed||state.locked)&&state.sway!==x.key?"disabled":""}><b>${x.key}</b><span>${x.desc}</span></button>`).join("")}
+    <p class="note">どれを選んでも構いません。いちばん近いものを。</p>
+    ${res}`;
+}
+
+function viewTalk(){
+  const bd = groupBadge();
+  const t = state.day===1
+    ? (state.noAI?"問いに答えていて、いちばん答えにくかった問いは？":"AIに聞かれて、いちばん答えにくかった問いは？")
+    : "明日から、変えてみること。変えずに大事にすること。どちらか一つ教えて";
+  return `<h2>聞き合う</h2>
+    <p class="lead">おかえりなさい。グループの人と向き合ってください。</p>
+    ${bd?`<div class="row" style="align-items:center;margin:6px 0 2px"><div style="flex:0 0 72px">${shapeSVG(bd.shape,bd.color,bd.label)}</div>
+      <div style="flex:1"><p style="margin:0">あなたは <b>${bd.name}</b></p>
+      <button class="btn small" id="holdUp" style="margin-top:6px">はぐれたら、かかげる</button></div></div>`:""}
+    <div class="card strong">
+      <p class="lead" style="margin:0">お題</p>
+      <p style="font-size:22px;line-height:1.6;margin:6px 0">${t}</p>
+    </div>
+    <p class="note">1人2分くらいずつ。聞く人は、答えやアドバイスではなく、もう一つ問いを返してみてください。</p>`;
+}
+
+function myGroup(){
+  // 近い順の重みづけ：1番目=1、2番目=1/2、3番目=1/3…を記号ごとに合計。同点なら先に選んだ言葉の記号
+  if (!state.words.length) return null;
+  const sc={};
+  state.words.forEach((w,i)=>{const g=WORD_GROUP[w]; sc[g]=(sc[g]||0)+1/(i+1);});
+  const max=Math.max(...Object.values(sc));
+  for (const w of state.words){ const g=WORD_GROUP[w]; if (Math.abs(sc[g]-max)<1e-9) return g; }
+}
+let wakeLock=null;
+async function holdUp(){
+  const bd=groupBadge(); if(!bd) return;
+  const ov=document.createElement("div"); ov.className="holdup"; ov.style.background=bd.color;
+  ov.innerHTML=`<div class="hu-shape">${shapeSVG(bd.shape,"#ffffff",bd.label).replace('fill="#fff"','fill="'+bd.color+'"')}</div>
+    <div class="hu-text">${bd.call}</div>
+    <div class="hu-close">${["タップでもどる","見つかったら、タップ","仲間は、きっと近くにいます"][Math.floor(Math.random()*3)]}</div>`;
+  document.body.appendChild(ov);
+  try{ if (ov.requestFullscreen) await ov.requestFullscreen(); }catch(e){}
+  try{ if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); }catch(e){}
+  ov.onclick=async()=>{ try{ if(document.fullscreenElement) await document.exitFullscreen(); }catch(e){}
+    try{ if(wakeLock){ await wakeLock.release(); wakeLock=null; } }catch(e){} ov.remove(); };
+}
+
+function secretMessage(){
+  return `
+    <p class="lead" style="margin:0">合言葉は「きおく」でした。</p>
+    <p>この2日間で最初に感じたことは、あなたの手で、紙の上に残っています。</p>
+    <p>AIは、もっともらしい言葉で、記憶をきれいに上書きしてしまうことがあります。<br>だから、このふりかえりは、書くのが先で、AIはあと。<br>AIには、答えてもらうのではなく、問い返してもらいました。</p>
+    <p>明日から、何かを選ぶときに迷ったら、このシートを見返してください。<br>${state.attended1?"表と裏に、昨日と今日のあなたが重なっています。":"そこに、この合宿で揺れたあなたがいます。"}</p>
+    <p>選び直す材料は、もうあなたの中にあります。</p>`;
+}
+let pwTries=0;
+function checkPw(){
+  const v=($("#pwIn").value||"").trim().replace(/\s/g,"");
+  if (PASSWORDS.includes(v)) set({unlocked:true});
+  else { pwTries++; const m=$("#pwMsg"); m.textContent=["まだ、そろっていないようです。グループの3人の文字を、並べかえてみてください。","ヒント：この2日間を、あとで思い出すためのもの。","ヒント：AIに上書きされたくない、最初のもの。"][Math.min(pwTries-1,2)]; $("#pwIn").classList.add("shake"); setTimeout(()=>$("#pwIn")&&$("#pwIn").classList.remove("shake"),500); }
+}
+function viewLast(){
+  const deepBtn = `<button class="btn block" id="goDeep">じっくり版のプロンプトへ</button>`;
+  if (state.day===1) return `<h2>帰り道・夜に</h2>
+    <div class="card strong">
+      <p>もう少し深めたくなったら、「といかえす」に戻って<b>じっくり</b>を選んでください。</p>
+      <p>同じ写真で、5〜7往復の問い返しができます。</p>
+    </div>
+    ${deepBtn}
+    <div class="card"><p><b>明日、このシートを持ってきてください。</b></p>
+      <p class="h">2日目は、裏面に書きます。……裏面のタイトルは、もう読めましたか？</p></div>`;
+  if (!state.unlocked) return `<h2>合言葉</h2>
+    <div class="card strong">
+      <p>グループでそろえた言葉を、入れてください。</p>
+      <input type="text" id="pwIn" placeholder="ひらがな3文字" autocomplete="off" style="text-align:center;font-size:22px;letter-spacing:.3em">
+      <p id="pwMsg" class="note" style="min-height:1.5em"></p>
+      <button class="btn primary block" id="pwBtn">ひらく</button>
+    </div>
+    <p class="note">わからないときは、「グループ」の画面に戻って、3人の文字を見比べてみてください。</p>`;
+  return `<h2>おわりに</h2>
+    <div class="card strong secret">${secretMessage()}</div>
+    <div class="card exhibit">
+      <button class="btn primary block" id="openExhibit">「おまけ」にすすむ</button>
+    </div>
+    <p class="lead">帰り道でもう少し深めたくなったら、「といかえす」に戻って<b>じっくり</b>を選んでください。</p>
+    ${deepBtn}`;
+}
+
+
+/* ===== スクラッチ ===== */
+function initScratch(cv){
+  const box=cv.parentElement, dpr=window.devicePixelRatio||1;
+  const W=box.clientWidth, H=box.clientHeight;
+  cv.width=W*dpr; cv.height=H*dpr;
+  const ctx=cv.getContext("2d"); ctx.scale(dpr,dpr);
+  const g=ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,"#c9c6bf"); g.addColorStop(.5,"#e9e6df"); g.addColorStop(1,"#b9b5ad");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="rgba(0,0,0,.08)";
+  for(let i=0;i<260;i++){ ctx.fillRect(Math.random()*W,Math.random()*H,1.5,1.5); }
+  ctx.fillStyle="#6b6760"; ctx.font="600 17px sans-serif"; ctx.textAlign="center";
+  ctx.fillText("ここを こする",W/2,H/2+6);
+  ctx.globalCompositeOperation="destination-out";
+  let down=false, last=null, started=false, done=false, n=0;
+  const pos=e=>{const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top};};
+  const line=(a,b)=>{ ctx.lineWidth=36; ctx.lineCap="round"; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); };
+  const ratio=()=>{ const d=ctx.getImageData(0,0,cv.width,cv.height).data; let c=0,t=0; for(let i=3;i<d.length;i+=64){t++; if(d[i]===0)c++;} return c/t; };
+  const finish=()=>{ done=true; cv.style.transition="opacity .5s"; cv.style.opacity="0"; setTimeout(()=>{ set({revealed:true}); const g=document.querySelector(".big"); if(g){ g.classList.add("popin"); g.parentElement.scrollIntoView({block:"start"}); } },550); };
+  cv.addEventListener("pointerdown",e=>{ if(done) return; down=true; last=pos(e); line(last,last); cv.setPointerCapture(e.pointerId);
+    if(!started){ started=true; document.querySelectorAll("[data-sway]").forEach(b=>{ if(b.dataset.sway!==state.sway) b.disabled=true; }); state.locked=true; save(); } });
+  cv.addEventListener("pointermove",e=>{ if(!down||done) return; const p=pos(e); line(last,p); last=p; if(++n%8===0 && ratio()>0.45) finish(); });
+  const up=()=>{ down=false; if(!done && started && ratio()>0.45) finish(); };
+  cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
+}
+
+
+/* ===== 記憶汚染展（合言葉の先で見られるスライド） ===== */
+const EXHIBIT = [
+  "「記憶汚染展」 AIによるハルシネーションによって、本当は存在しなかったものが、記憶として入り込んでくる世界。",
+  "テクノロジーの幻覚と、人間の記憶の脆弱性。ハルシネーションと記憶汚染。",
+  "振り返りをAIに任せたとき、同じことが起こらないだろうか？",
+  "その「意味づけ」は、本当に自分自身のものなのだろうか？",
+  "タイピングによる「テキストデータ」化の正体。",
+  "もっともらしい解釈が、最初の記憶を上書きする。",
+  "手書きは、記憶への入口が違う。",
+  "記録媒体が記憶の解像度を決める。手書きとタイピングの比較。",
+  "だから、守りたいものがある。「最初に自分が何を感じたか」。"
+];
+let exI=0;
+function openExhibit(){
+  exI=0;
+  const ov=document.createElement("div"); ov.className="exhibit-ov"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-label","記憶汚染展");
+  ov.innerHTML=`<div class="ex-top"><span id="exCount"></span><button class="ex-x" id="exClose" aria-label="閉じる">閉じる</button></div>
+    <div class="ex-stage" id="exStage"><img id="exImg" alt=""></div>
+    <div class="ex-nav"><button class="btn" id="exPrev">前へ</button><button class="btn primary" id="exNext">次へ</button></div>
+    <p class="ex-hint">横向きにすると、大きく見られます。</p>`;
+  document.body.appendChild(ov);
+  const img=ov.querySelector("#exImg");
+  const show=()=>{ img.classList.remove("exin"); void img.offsetWidth; img.src=`memory/p${exI+1}.webp`; img.alt=EXHIBIT[exI]; img.classList.add("exin");
+    ov.querySelector("#exCount").textContent=`${exI+1} / ${EXHIBIT.length}`;
+    ov.querySelector("#exPrev").disabled=exI===0; ov.querySelector("#exNext").textContent=exI===EXHIBIT.length-1?"展示を出る":"次へ";
+    if (exI+1<EXHIBIT.length){ const pre=new Image(); pre.src=`memory/p${exI+2}.webp`; } };
+  const close=()=>{ document.removeEventListener("keydown",key); ov.remove(); };
+  const next=()=>{ if (exI<EXHIBIT.length-1){ exI++; show(); } else close(); };
+  const prev=()=>{ if (exI>0){ exI--; show(); } };
+  const key=e=>{ if(e.key==="ArrowRight") next(); else if(e.key==="ArrowLeft") prev(); else if(e.key==="Escape") close(); };
+  ov.querySelector("#exNext").onclick=next; ov.querySelector("#exPrev").onclick=prev; ov.querySelector("#exClose").onclick=close;
+  let sx=null; const st=ov.querySelector("#exStage");
+  st.addEventListener("pointerdown",e=>{ sx=e.clientX; });
+  st.addEventListener("pointerup",e=>{ if(sx===null) return; const dx=e.clientX-sx; sx=null;
+    if (Math.abs(dx)>40){ dx<0?next():prev(); } else { const r=st.getBoundingClientRect(); (e.clientX-r.left)>r.width/2?next():prev(); } });
+  document.addEventListener("keydown",key);
+  show();
+}
+
+function viewFlip(){
+  return `<div class="flipwrap"><button class="flipcard" id="flipCard" aria-label="シートを裏返す">
+      <span class="ff front"><span class="mirror">るぼのかさ</span><small>タップして、裏返す</small></span>
+      <span class="ff back"><span>さかのぼる</span><small>……の、うら。</small></span>
+    </button></div>`;
+}
+function doFlip(){
+  const c=$("#flipCard"); if(!c||c.classList.contains("turn")) return;
+  c.classList.add("turn");
+  setTimeout(()=>set({flipped:true}),1400);
+}
+
+const VIEWS = [viewIntro,viewWrite,viewShoot,viewGroup,viewAsk,viewTalk,viewLast];
+
+/* ===== 描画 ===== */
+const $ = s=>document.querySelector(s);
+let navDir=null, justSel=null;
+function render(){
+  const app=$("#app"), nav=$("#nav"), bar=$("#stepbar");
+  if (!state.day){
+    $("#dayTag").textContent = "";
+    bar.innerHTML=""; nav.innerHTML=""; app.innerHTML=viewHome();
+  } else {
+    const names = STEPS[state.day];
+    $("#dayTag").textContent = state.day===1?"1日目　さかのぼる":"2日目　るぼのかさ";
+    bar.innerHTML = `<div class="steps">${names.map((n,i)=>`<span class="${i<=state.step?"on":""}"></span>`).join("")}</div>
+      <div class="steplabel">${state.step+1} / ${names.length}　${names[state.step]}</div>`;
+    app.innerHTML = (state.day===2 && state.step===0 && !state.flipped) ? viewFlip() : VIEWS[state.step]();
+    const last = state.step===names.length-1;
+    if (state.day===2 && state.step===0 && !state.flipped){ nav.innerHTML=""; bar.innerHTML=""; bind(); return; }
+    nav.innerHTML = `<button class="btn" id="back">${state.step===0?"もどる":"前へ"}</button>
+      ${last?`<button class="btn primary" id="home2">はじめの画面へ</button>`:`<button class="btn primary" id="next">次へ</button>`}`;
+  }
+  if (navDir){ app.classList.remove("nav-next","nav-back"); void app.offsetWidth; app.classList.add(navDir==="next"?"nav-next":"nav-back"); navDir=null; }
+  if (justSel){ const el=document.querySelector(`[${justSel[0]}="${justSel[1]}"]`); if (el) el.classList.add("just"); justSel=null; }
+  bind();
+  window.scrollTo(0,0);
+}
+
+function bind(){
+  document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>set({day:+b.dataset.day,step:0,qi:0,words:[],sway:null,revealed:false,locked:false,unlocked:false,flipped:false,typed:false,gate:0}));
+  document.querySelectorAll("[data-att]").forEach(b=>b.onclick=()=>{ justSel=["data-att",b.dataset.att]; set({attended1:b.dataset.att==="1"}); });
+  document.querySelectorAll("[data-depth]").forEach(b=>b.onclick=()=>{ justSel=["data-depth",b.dataset.depth]; set({depth:b.dataset.depth}); });
+  document.querySelectorAll("[data-word]").forEach(b=>b.onclick=()=>{ if(state.locked||state.revealed) return; const w=b.dataset.word; justSel=["data-word",w]; const a=state.words.slice(); const i=a.indexOf(w); if(i>=0)a.splice(i,1); else a.push(w); set({words:a});});
+  const hu=$("#holdUp"); if (hu) hu.onclick=()=>holdUp();
+  document.querySelectorAll("[data-sway]").forEach(b=>b.onclick=()=>{ if(state.revealed||state.locked) return; justSel=["data-sway",b.dataset.sway]; set({sway:b.dataset.sway}); });
+  const sc=$("#scratch"); if (sc) initScratch(sc);
+  const fw=$("#fixWords"); if (fw) fw.onclick=()=>{ set({locked:true}); const c=$("#scratch"); if(c) c.parentElement.parentElement.scrollIntoView({block:"center"}); };
+  const tg=$("#typeGate"); if (tg) tg.onclick=()=>{ const g=(state.gate||0)+1; if (g>=GATE.length) set({typed:true,gate:0}); else { state.gate=g; save(); tg.textContent=GATE[g]; tg.className="gatebtn g"+g; } };
+  const bp=$("#backPaper"); if (bp) bp.onclick=()=>set({typed:false,gate:0});
+  document.querySelectorAll(".tf").forEach(t=>t.oninput=()=>{ state.texts=Object.assign({},state.texts,{[t.dataset.k]:t.value}); save(); });
+  const ht=$("#homeTitle"); if (ht) ht.onclick=()=>{ const r=ht.dataset.r!=="1"; ht.dataset.r=r?"1":""; ht.classList.remove("spin"); void ht.offsetWidth; ht.classList.add("spin");
+    setTimeout(()=>{ ht.textContent=r?"しえかいと":"といかえし"; },250); $("#titleNote").textContent=r?"……さかさまにしても、問いは返ってきます。":""; };
+  const ex=$("#openExhibit"); if (ex) ex.onclick=()=>openExhibit();
+  const pw=$("#pwBtn"); if (pw) pw.onclick=()=>checkPw();
+  const pi=$("#pwIn"); if (pi) pi.onkeydown=e=>{if(e.key==="Enter")checkPw();};
+  const fl=$("#flipCard"); if (fl) fl.onclick=()=>doFlip();
+  const sw=$("#noaiSw"); if (sw){ const t=()=>set({noAI:!state.noAI,qi:0}); sw.onclick=t; sw.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();t();}}; }
+  const qp=$("#qPrev"); if (qp) qp.onclick=()=>set({qi:Math.max(0,state.qi-1)});
+  const qn=$("#qNext"); if (qn) qn.onclick=()=>set({qi:state.qi+1});
+  const cp=$("#copyBtn"); if (cp) cp.onclick=()=>{ copyText(buildPrompt()); cp.classList.remove("done","just"); void cp.offsetWidth; cp.classList.add("done","just"); const t=cp.textContent; cp.textContent="コピーしました"; setTimeout(()=>{ if(cp.isConnected){ cp.textContent=t; cp.classList.remove("done"); } },1400); };
+  
+  const gd=$("#goDeep"); if (gd) gd.onclick=()=>set({step:4,depth:"deep",noAI:false});
+  const bk=$("#back"); if (bk) bk.onclick=()=>{ navDir="back"; if(state.step===0) set({day:null}); else set({step:state.step-1}); };
+  const nx=$("#next"); if (nx) nx.onclick=()=>{ navDir="next"; set({step:state.step+1}); };
+  const h2=$("#home2"); if (h2) h2.onclick=()=>set({day:null,step:0});
+}
+$("#homeBtn").onclick=()=>set({day:null,step:0});
+
+function copyText(t){
+  const msgs=["コピーしました","コピーしました。いってらっしゃい","コピーしました。AIによろしく","コピーしました。問いを連れて帰ってきてください"];
+  const done=()=>toast(msgs[Math.floor(Math.random()*msgs.length)]);
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(t).then(done).catch(()=>fallback(t,done));
+  } else fallback(t,done);
+}
+function fallback(t,done){
+  const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); done(); }catch(e){ toast("長押しでコピーしてください"); }
+  ta.remove();
+}
+let tt; function toast(m){ const el=$("#toast"); el.textContent=m; el.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove("show"),1600); }
+
+/* ===== コピーライト ===== */
+(function(){ const y=new Date().getFullYear(); $("#copy").textContent=`© ${y>2026?"2026–"+y:"2026"} eduwithdai. All rights reserved.`; })();
+
+render();
+</script>
+</body>
+</html>
