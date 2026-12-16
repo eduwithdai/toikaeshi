@@ -191,7 +191,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION = "6.2";
+const VERSION = "6.21";
 
 /* ===== データ ===== */
 const WORDS = ["わくわく","焦り","安心","不安","驚き","面倒くささ","納得","こわさ","好奇心","後ろめたさ","悔しさ","共感","誇らしさ","うらやましさ","高揚","置いていかれる感じ","うれしさ","申し訳なさ","疑い","あきらめ","救われた感じ","照れ","守りたさ","希望"];
@@ -816,7 +816,7 @@ let tt; function toast(m){ const el=$("#toast"); el.textContent=m; el.classList.
 function osen(){
   const w=document.querySelector(".wrap"); w.classList.add("osen-flip");
   const o=document.createElement("div"); o.className="osen-ov"; o.setAttribute("role","alert");
-  o.innerHTML=`<p>記憶がAIに<br>塗り替えられた</p><small>タップでもどる</small>`;
+  o.innerHTML=`<p>記憶がAIに<br>汚染されている</p><small>タップでもどる</small>`;
   document.body.appendChild(o);
   o.onclick=()=>{ o.remove(); w.classList.remove("osen-flip"); const i=$("#pwIn"); if(i){ i.value=""; } };
 }
@@ -830,7 +830,6 @@ function bindRewind(){
     const r=st.getBoundingClientRect(); const i=Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left)/r.width*n)));
     clearTimeout(rwTimer); rwTimer=setTimeout(()=>{ rwNext=null; },2500);
     if (i===n-1){ rwNext=n-2; 
-      try{ if(!localStorage.getItem("toikaeshi-rwhint")){ localStorage.setItem("toikaeshi-rwhint","1"); toast("……さかのぼってみますか？"); } }catch(err){}
       return; }
     if (rwNext!==null && i===rwNext){ rwNext--; if (rwNext<0){ rwNext=null; clearTimeout(rwTimer); setTimeout(openRewind,350); } return; }
     rwNext=null;
