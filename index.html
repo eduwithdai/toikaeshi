@@ -191,7 +191,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION = "6.21";
+const VERSION = "6.22";
 
 /* ===== データ ===== */
 const WORDS = ["わくわく","焦り","安心","不安","驚き","面倒くささ","納得","こわさ","好奇心","後ろめたさ","悔しさ","共感","誇らしさ","うらやましさ","高揚","置いていかれる感じ","うれしさ","申し訳なさ","疑い","あきらめ","救われた感じ","照れ","守りたさ","希望"];
@@ -628,7 +628,7 @@ let pwTries=0;
 function checkPw(){
   const v=($("#pwIn").value||"").trim().replace(/\s/g,"");
   if (PASSWORDS.includes(v)) set({unlocked:true});
-  else if (["おせん","オセン","汚染"].includes(v)) osen();
+  else if (v==="おせん") osen();
   else { pwTries++; const m=$("#pwMsg"); m.textContent=["まだ、そろっていないようです。グループの3人の文字を、並べかえてみてください。","ヒント：この2日間を、あとで思い出すためのもの。","ヒント：AIに上書きされたくない、最初のもの。"][Math.min(pwTries-1,2)]; $("#pwIn").classList.add("shake"); setTimeout(()=>$("#pwIn")&&$("#pwIn").classList.remove("shake"),500); }
 }
 function viewLast(){
