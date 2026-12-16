@@ -18,9 +18,24 @@
   header.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 10px;border-bottom:1px solid var(--ink)}
   .brand{font-size:15px;letter-spacing:.35em;font-weight:500;cursor:pointer;background:none;border:0;color:var(--ink);padding:4px 0}
   .daytag{font-size:12px;color:var(--sub);letter-spacing:.1em}
-  .steps{display:flex;gap:4px;margin:12px 0 4px}
-  .steps span{flex:1;height:3px;background:var(--line);border-radius:2px}
+  .steps{display:flex;gap:4px;margin:4px 0 0;padding:8px 0;cursor:default;-webkit-tap-highlight-color:transparent}
+  .steps span{flex:1;height:3px;background:var(--line);border-radius:2px;transition:background-color .2s,transform .2s}
   .steps span.on{background:var(--ink)}
+  .steps span.rw{background:#c9a227;transform:scaleY(2.2)}
+  .rewind-ov{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;animation:rwin .7s ease-out}
+  @keyframes rwin{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+  .rewind{max-width:520px;margin:0 auto;padding:28px 20px 40px}
+  .rewind .eb{font-size:12px;letter-spacing:.3em;color:#a88a1e;margin:0}
+  .rewind h2{font-size:24px;margin:6px 0 14px}
+  .rwlist{list-style:none;padding:0;margin:16px 0;position:relative}
+  .rwlist:before{content:"";position:absolute;left:11px;top:8px;bottom:8px;width:2px;background:var(--line)}
+  .rwlist li{position:relative;padding:8px 0 8px 36px;opacity:0;animation:rwli .5s ease-out forwards}
+  .rwlist li:before{content:"";position:absolute;left:5px;top:14px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+  .rwlist li.first:before{background:#c9a227;border-color:#c9a227}
+  .rwlist li small{display:block;font-size:12px;color:var(--sub)}
+  .rwlist li b{font-size:20px;font-weight:600}
+  @keyframes rwli{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){.rewind-ov,.rwlist li{animation:none;opacity:1}}
   .steplabel{font-size:12px;color:var(--sub);margin-bottom:6px}
   main{flex:1}
   h1{font-size:30px;font-weight:400;letter-spacing:.45em;margin:28px 0 6px}
@@ -170,7 +185,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION = "6.02";
+const VERSION = "6.1";
 
 /* ===== データ ===== */
 const WORDS = ["わくわく","焦り","安心","不安","驚き","面倒くささ","納得","こわさ","好奇心","後ろめたさ","悔しさ","共感","誇らしさ","うらやましさ","高揚","置いていかれる感じ","うれしさ","申し訳なさ","疑い","あきらめ","救われた感じ","照れ","守りたさ","希望"];
@@ -769,6 +784,7 @@ function bind(){
   const bk=$("#back"); if (bk) bk.onclick=()=>{ navDir="back"; if(state.step===0) set({day:null}); else set({step:state.step-1}); };
   const nx=$("#next"); if (nx) nx.onclick=()=>{ navDir="next"; set({step:state.step+1}); };
   const h2=$("#home2"); if (h2) h2.onclick=()=>set({day:null,step:0});
+  bindRewind();
 }
 $("#homeBtn").onclick=()=>set({day:null,step:0});
 
@@ -786,6 +802,47 @@ function fallback(t,done){
   ta.remove();
 }
 let tt; function toast(m){ const el=$("#toast"); el.textContent=m; el.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove("show"),1600); }
+
+
+/* ===== 裏技：さかのぼり（ステップの線を、右から左へ順にタップ） ===== */
+let rwNext=null, rwTimer=null;
+function bindRewind(){
+  const st=document.querySelector(".steps"); if(!st) return;
+  st.onclick=e=>{
+    const spans=[...st.children], n=spans.length;
+    const r=st.getBoundingClientRect(); const i=Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left)/r.width*n)));
+    clearTimeout(rwTimer); rwTimer=setTimeout(()=>{ rwNext=null; spans.forEach(x=>x.classList.remove("rw")); },2500);
+    if (i===n-1){ rwNext=n-2; spans.forEach(x=>x.classList.remove("rw")); spans[i].classList.add("rw");
+      try{ if(!localStorage.getItem("toikaeshi-rwhint")){ localStorage.setItem("toikaeshi-rwhint","1"); toast("……さかのぼってみますか？"); } }catch(err){}
+      return; }
+    if (rwNext!==null && i===rwNext){ spans[i].classList.add("rw"); rwNext--; if (rwNext<0){ rwNext=null; clearTimeout(rwTimer); setTimeout(openRewind,350); } return; }
+    rwNext=null; spans.forEach(x=>x.classList.remove("rw"));
+  };
+}
+function openRewind(){
+  document.querySelectorAll(".steps span").forEach(x=>x.classList.remove("rw"));
+  const w=(state.words||[]).slice();
+  const items=[];
+  items.push(`<li><small>いま</small><b>この画面</b></li>`);
+  if (state.day===2 && state.sway){ const sw=SWAYS.find(x=>x.key===state.sway); items.push(`<li><small>揺れ方</small><b>${esc(state.sway)}${sw&&state.revealed?`（${esc(sw.kana)}）`:""}</b></li>`); }
+  w.slice().reverse().forEach((x,k)=>{ const first=k===w.length-1; items.push(`<li class="${first?"first":""}"><small>${first?"いちばん最初に選んだ言葉":"選んだ言葉"}</small><b>${esc(x)}</b></li>`); });
+  const list=items.map((h,k)=>h.replace("<li",`<li style="animation-delay:${0.15+k*0.35}s"`)).join("");
+  const body = w.length
+    ? `<p>選んだ順番を、いまから最初へ、さかのぼりました。</p>
+       <ul class="rwlist">${list}</ul>
+       <div class="card strong secret" style="animation-delay:${0.4+items.length*0.35}s;animation-fill-mode:both">
+         <p style="margin:0 0 8px">いちばん最初に選んだのは「<b>${esc(w[0])}</b>」でした。</p>
+         <p style="margin:0">いまのあなたは、もう一度選んでも「${esc(w[0])}」を選びますか。</p>
+         <p class="lead" style="margin:10px 0 0">答えは、ここに書かなくて大丈夫です。紙の上の最初の言葉も、消さずに残しておいてください。</p>
+       </div>`
+    : `<p>さかのぼってみましたが、このアプリには、まだ何も残っていません。</p>
+       <div class="card strong"><p style="margin:0">さかのぼるものは、あなたの手で書いた紙の上にあります。</p></div>`;
+  const o=document.createElement("div"); o.className="rewind-ov"; o.setAttribute("role","dialog"); o.setAttribute("aria-label","さかのぼり");
+  o.innerHTML=`<div class="rewind"><p class="eb">REWIND</p><h2>さかのぼり</h2>${body}
+    <button class="btn primary" id="rwClose" style="width:100%;margin-top:18px">いまにもどる</button></div>`;
+  document.body.appendChild(o);
+  o.querySelector("#rwClose").onclick=()=>{ o.style.transition="opacity .3s"; o.style.opacity="0"; setTimeout(()=>o.remove(),300); };
+}
 
 /* ===== コピーライト ===== */
 (function(){ const y=new Date().getFullYear(); $("#copy").textContent=`© ${y>2026?"2026–"+y:"2026"} eduwithdai. All rights reserved.`; })();
